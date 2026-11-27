@@ -38,7 +38,12 @@ $tunnel = $null
 try {
     if ($ngrokDomain) {
         $ngrokDomain = $ngrokDomain -replace "^https?://", "" -replace "/+$", ""
-        $ngrok = Find-Exe "ngrok" @("$env:LOCALAPPDATA\Microsoft\WinGet\Links\ngrok.exe")
+        if ($ngrokDomain -notmatch "^[a-z0-9-]+(\.[a-z0-9-]+)+$") {
+            throw "NGROK_DOMAIN in .env must be a domain like name.ngrok-free.dev (the authtoken goes to: ngrok config add-authtoken ...)"
+        }
+        $wingetNgrok = Get-ChildItem "$env:LOCALAPPDATA\Microsoft\WinGet\Packages\Ngrok.Ngrok_*\ngrok.exe" -ErrorAction SilentlyContinue |
+            Select-Object -First 1 -ExpandProperty FullName
+        $ngrok = Find-Exe "ngrok" @("$env:LOCALAPPDATA\Microsoft\WinGet\Links\ngrok.exe", $wingetNgrok)
         if (-not $ngrok) { throw "ngrok not found. Install it: winget install ngrok.ngrok (then open a new terminal)" }
 
         Write-Host "Starting ngrok tunnel https://$ngrokDomain -> http://localhost:$port ..."

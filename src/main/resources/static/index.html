@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="uk">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Пральня 706</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+    <div>
+        <h1>Пральня 706</h1>
+        <p class="muted" id="hours"></p>
+    </div>
+    <span class="price" id="price"></span>
+</header>
+
+<nav class="tabs" id="tabs">
+    <button data-tab="book" class="active">Записатися</button>
+    <button data-tab="my">Мої записи</button>
+    <button data-tab="admin" id="adminTab" hidden>Адмін</button>
+</nav>
+
+<main>
+    <section id="tab-book">
+        <div class="days" id="days"></div>
+        <div class="day-title" id="dayTitle"></div>
+        <div class="slots" id="slots"></div>
+        <p class="legend muted">
+            <span class="dot free"></span>вільно
+            <span class="dot mine"></span>твій
+            <span class="dot taken"></span>зайнято
+        </p>
+    </section>
+
+    <section id="tab-my" hidden>
+        <div id="myList"></div>
+    </section>
+
+    <section id="tab-admin" hidden>
+        <div class="segmented" id="adminSeg">
+            <button data-seg="bookings" class="active">Записи</button>
+            <button data-seg="blocks">Закриття</button>
+            <button data-seg="users">Люди</button>
+        </div>
+        <div id="seg-bookings"></div>
+        <div id="seg-blocks" hidden>
+            <form class="card form" id="blockForm">
+                <label>Дата <input type="date" name="date" required></label>
+                <label>Час
+                    <select name="hour" id="blockHour"></select>
+                </label>
+                <label>Причина <input type="text" name="reason" maxlength="200" placeholder="необовʼязково"></label>
+                <button type="submit" class="primary">Закрити</button>
+            </form>
+            <div id="blockList"></div>
+        </div>
+        <div id="seg-users" hidden></div>
+    </section>
+
+    <div id="fatal" class="card fatal" hidden></div>
+</main>
+
+<div class="sheet-backdrop" id="sheet" hidden>
+    <div class="sheet" role="dialog" aria-modal="true">
+        <div class="grabber"></div>
+        <div id="sheetBody"></div>
+    </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

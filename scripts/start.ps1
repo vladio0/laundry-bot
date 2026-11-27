@@ -1,4 +1,4 @@
-# Starts a public HTTPS tunnel, then the bot with MINIAPP_URL pointing at it.
+# Starts a public HTTPS tunnel, then the bot with PUBLIC_URL pointing at it.
 #
 #   * ngrok (preferred): set NGROK_DOMAIN in .env to your free static domain from
 #     https://dashboard.ngrok.com/domains - the URL then never changes.
@@ -83,7 +83,7 @@ try {
     }
 
     Write-Host "Mini App URL: $url" -ForegroundColor Green
-    $env:MINIAPP_URL = $url
+    $env:PUBLIC_URL = $url
     $env:PORT = $port
     java -jar $jar
 }

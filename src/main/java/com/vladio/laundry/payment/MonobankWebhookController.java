@@ -75,14 +75,14 @@ public class MonobankWebhookController {
             log.info("Monobank webhook disabled (MONO_TOKEN not set) – payments are confirmed by the admin");
             return;
         }
-        if (!props.miniAppEnabled()) {
-            log.warn("MONO_TOKEN is set but MINIAPP_URL (public https URL) is not – cannot register webhook");
+        if (!props.publicUrlEnabled()) {
+            log.warn("MONO_TOKEN is set but PUBLIC_URL (public https URL) is not – cannot register webhook");
             return;
         }
-        String url = props.miniAppUrl() + "/api/monobank/" + mono.webhookSecret();
+        String url = props.publicUrl() + "/api/monobank/" + mono.webhookSecret();
         try {
             client.registerWebhook(url);
-            log.info("Monobank webhook registered at {}/api/monobank/***", props.miniAppUrl());
+            log.info("Monobank webhook registered at {}/api/monobank/***", props.publicUrl());
         } catch (RuntimeException e) {
             log.error("Could not register Monobank webhook: {}", e.getMessage());
         }

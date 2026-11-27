@@ -6,6 +6,7 @@ import com.vladio.laundry.service.UserService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.stereotype.Component;
+import org.springframework.web.cors.CorsUtils;
 import org.springframework.web.servlet.HandlerInterceptor;
 
 /**
@@ -31,6 +32,9 @@ public class AuthInterceptor implements HandlerInterceptor {
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler)
             throws Exception {
+        if (CorsUtils.isPreFlightRequest(request)) {
+            return true; // browsers send CORS preflights without credentials
+        }
         String header = request.getHeader("Authorization");
         var tgUser = header != null && header.startsWith(PREFIX)
                 ? validator.validate(header.substring(PREFIX.length()))

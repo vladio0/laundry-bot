@@ -163,7 +163,7 @@ public class LaundryBot extends TelegramLongPollingBot {
     InlineKeyboardMarkup mainMenu() {
         Keyboards kb = Keyboards.create();
         if (props.miniAppEnabled()) {
-            kb.add(Keyboards.webApp("🧺 Відкрити застосунок", props.miniAppUrl() + "/")).row();
+            kb.add(Keyboards.webApp("🧺 Відкрити застосунок", props.miniAppLink(""))).row();
         }
         return kb.add(button("📅 Записатися", "days")).add(button("📋 Мої записи", "my")).build();
     }

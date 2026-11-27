@@ -22,7 +22,7 @@ class ScheduleServiceTest {
     private static final LocalDateTime NOW = LocalDateTime.of(2026, 11, 27, 17, 20);
 
     private final LaundryProperties props = new LaundryProperties(
-            KYIV, 16, 23, 8, 23, 7, 50, 30, Set.of(1L), "");
+            KYIV, 16, 23, 8, 23, 7, 50, 30, Set.of(1L), "", "");
     private final ScheduleService schedule = new ScheduleService(props,
             Clock.fixed(NOW.atZone(KYIV).toInstant(), KYIV));
 

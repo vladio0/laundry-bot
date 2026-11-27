@@ -56,7 +56,7 @@ class AdminCommands {
 
     InlineKeyboardMarkup keyboardFor(String command) {
         if (command.equals("/admin") && props.miniAppEnabled()) {
-            return Keyboards.create().add(Keyboards.webApp("🛠 Адмін-панель", props.miniAppUrl() + "/#admin")).build();
+            return Keyboards.create().add(Keyboards.webApp("🛠 Адмін-панель", props.miniAppLink("#admin"))).build();
         }
         return null;
     }

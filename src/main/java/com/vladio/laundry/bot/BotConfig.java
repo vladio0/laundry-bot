@@ -56,10 +56,10 @@ public class BotConfig {
             }
             bot.execute(SetChatMenuButton.builder()
                     .menuButton(props.miniAppEnabled()
-                            ? MenuButtonWebApp.builder().text("Пральня").webAppInfo(new WebAppInfo(props.miniAppUrl() + "/")).build()
+                            ? MenuButtonWebApp.builder().text("Пральня").webAppInfo(new WebAppInfo(props.miniAppLink(""))).build()
                             : MenuButtonDefault.builder().build())
                     .build());
-            log.info("Bot menu configured (Mini App: {})", props.miniAppEnabled() ? props.miniAppUrl() : "off");
+            log.info("Bot menu configured (Mini App: {})", props.miniAppEnabled() ? props.miniAppLink("") : "off");
         } catch (TelegramApiException e) {
             log.warn("Could not configure bot menu: {}", e.getMessage());
         }

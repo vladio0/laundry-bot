@@ -34,7 +34,7 @@ so the schedule, reminders about payment and the owner's routine all had to be a
 ```mermaid
 flowchart LR
     U[Student in Telegram] -- chat --> TG[(Telegram Bot API)]
-    U -- opens --> MA[Mini App<br/>HTML/CSS/JS]
+    U -- opens --> MA[Mini App on GitHub Pages<br/>HTML/CSS/JS]
     TG <-- long polling --> APP
     MA -- REST + signed initData --> CF[HTTPS tunnel<br/>ngrok / Cloudflare] --> APP
     MB[Monobank personal API] -- webhook: jar top-up --> CF
@@ -57,6 +57,7 @@ Key design decisions:
 | Monobank may resend a webhook | Every statement item id is stored, so a retry is never applied twice |
 | Notifications must not fire for rolled-back changes | Domain events + `@TransactionalEventListener` (after commit) |
 | Hosting on a home PC behind NAT | ngrok static domain (or Cloudflare quick tunnel). On start the app re-registers the Telegram menu button and the Monobank webhook with the current URL |
+| Free ngrok shows a warning page to browsers | The Mini App page is deployed to **GitHub Pages** by a GitHub Actions workflow; the bot opens it with `?api=<tunnel>`, the page accepts only known tunnel hosts, and the API allows CORS only from the Pages origin |
 | Bot must keep working if the tunnel is down | Full booking flow also works with inline buttons in the chat |
 
 **Stack:** Java 21, Spring Boot 3.5 (Web, JDBC/`JdbcClient`, validation, scheduling), PostgreSQL + Flyway,
@@ -97,7 +98,13 @@ src/main/resources
 1. Create a jar ("банка") in the Monobank app.
 2. Get a personal token at <https://api.monobank.ua/> and put it in `MONO_TOKEN`.
 3. Start the app, send `/mono_jars` to the bot as admin, and copy the jar id and link into `MONO_JAR_ID` and `MONO_JAR_URL`.
-4. Restart. The webhook is registered automatically at `<MINIAPP_URL>/api/monobank/<MONO_WEBHOOK_SECRET>`.
+4. Restart. The webhook is registered automatically at `<PUBLIC_URL>/api/monobank/<MONO_WEBHOOK_SECRET>`.
+
+### Hosting the Mini App page on GitHub Pages
+
+1. In the repository go to **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+2. Run the *Deploy Mini App to GitHub Pages* workflow (it also runs on every push that changes `src/main/resources/static`).
+3. Set `FRONTEND_URL=https://<user>.github.io/<repo>` in `.env` and restart the bot.
 
 Without a token everything still works: the admin confirms payments with one tap in the notification.
 

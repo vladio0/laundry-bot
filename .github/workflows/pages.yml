@@ -1,0 +1,33 @@
+# Publishes the Mini App page (src/main/resources/static) to GitHub Pages.
+# The API keeps running on the owner's PC behind the tunnel; the bot passes its address as ?api=...
+name: Deploy Mini App to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths: ["src/main/resources/static/**", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: src/main/resources/static
+      - id: deployment
+        uses: actions/deploy-pages@v4

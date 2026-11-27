@@ -3,6 +3,24 @@
 const tg = window.Telegram?.WebApp;
 const $ = (sel) => document.querySelector(sel);
 
+/**
+ * Where the API lives. Served by the bot itself -> same origin. Hosted on GitHub Pages -> the bot
+ * passes its current tunnel address as ?api=..., accepted only for known tunnel hosts so a crafted
+ * link cannot send the Telegram signature anywhere else.
+ */
+const API_BASE = (() => {
+    const param = new URLSearchParams(location.search).get("api");
+    if (!param) return "";
+    try {
+        const u = new URL(param);
+        const trusted = [".ngrok-free.dev", ".ngrok-free.app", ".ngrok.app", ".ngrok.dev", ".trycloudflare.com"];
+        if (u.protocol === "https:" && trusted.some((s) => u.hostname.endsWith(s))) {
+            return u.origin;
+        }
+    } catch (_) { /* malformed */ }
+    return null;
+})();
+
 const state = {
     me: null,
     week: [],
@@ -44,23 +62,57 @@ function haptic(type) {
     try { tg?.HapticFeedback?.notificationOccurred(type); } catch (_) { /* not in Telegram */ }
 }
 
+// Telegram allows one popup at a time and throws if another is open, so extra alerts are dropped.
+let popupOpen = false;
+
 function alertMsg(text) {
-    return new Promise((resolve) => (tg?.showAlert ? tg.showAlert(text, resolve) : (alert(text), resolve())));
+    if (popupOpen) return Promise.resolve();
+    return new Promise((resolve) => {
+        if (!tg?.showAlert) { alert(text); resolve(); return; }
+        popupOpen = true;
+        try {
+            tg.showAlert(text, () => { popupOpen = false; resolve(); });
+        } catch (_) {
+            popupOpen = false;
+            resolve();
+        }
+    });
 }
 
 function confirmMsg(text) {
-    return new Promise((resolve) => (tg?.showConfirm ? tg.showConfirm(text, resolve) : resolve(confirm(text))));
+    if (popupOpen) return Promise.resolve(false);
+    return new Promise((resolve) => {
+        if (!tg?.showConfirm) { resolve(confirm(text)); return; }
+        popupOpen = true;
+        try {
+            tg.showConfirm(text, (ok) => { popupOpen = false; resolve(ok); });
+        } catch (_) {
+            popupOpen = false;
+            resolve(false);
+        }
+    });
 }
 
 async function api(path, options = {}) {
-    const res = await fetch(`api${path}`, {
-        ...options,
-        headers: {
-            "Content-Type": "application/json",
-            Authorization: `tma ${tg?.initData ?? ""}`,
-        },
-        body: options.body ? JSON.stringify(options.body) : undefined,
-    });
+    let res;
+    try {
+        res = await fetch(`${API_BASE ? API_BASE + "/" : ""}api${path}`, {
+            ...options,
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `tma ${tg?.initData ?? ""}`,
+                // Skips ngrok's browser warning page for API calls.
+                "ngrok-skip-browser-warning": "1",
+            },
+            body: options.body ? JSON.stringify(options.body) : undefined,
+        });
+    } catch (_) {
+        throw new Error("Сервер пральні зараз вимкнений. Спробуй трохи пізніше.");
+    }
+    if (res.status === 502 || res.status === 503 || res.status === 504
+        || (res.status === 404 && API_BASE && !res.headers.get("content-type")?.includes("json"))) {
+        throw new Error("Сервер пральні зараз вимкнений. Спробуй трохи пізніше.");
+    }
     if (!res.ok) {
         let message = "Щось пішло не так. Спробуй ще раз.";
         try { message = (await res.json()).error || message; } catch (_) { /* empty body */ }
@@ -378,6 +430,12 @@ async function loadUsers() {
 async function init() {
     tg?.ready();
     tg?.expand();
+    if (API_BASE === null) {
+        $("#fatal").hidden = false;
+        $("#fatal").textContent = "Невідома адреса сервера. Відкрий застосунок кнопкою в боті.";
+        document.querySelectorAll("section, #tabs").forEach((el) => (el.hidden = true));
+        return;
+    }
     if (!tg?.initData) {
         $("#fatal").hidden = false;
         $("#fatal").innerHTML = "Відкрий цю сторінку через Telegram-бота <b>@laundry_room_706_bot</b>.";

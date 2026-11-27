@@ -42,17 +42,17 @@ try {
         if (-not $ngrok) { throw "ngrok not found. Install it: winget install ngrok.ngrok (then open a new terminal)" }
 
         Write-Host "Starting ngrok tunnel https://$ngrokDomain -> http://localhost:$port ..."
-        $tunnel = Start-Process $ngrok -ArgumentList "http", "--url=$ngrokDomain", $port -WindowStyle Hidden -PassThru
+        $tunnel = Start-Process $ngrok -ArgumentList "http", "--domain=$ngrokDomain", $port -WindowStyle Hidden -PassThru
         $url = $null
         for ($i = 0; $i -lt 30 -and -not $url; $i++) {
             Start-Sleep -Seconds 1
-            if ($tunnel.HasExited) { throw "ngrok exited (code $($tunnel.ExitCode)). Run it by hand to see why: ngrok http --url=$ngrokDomain $port" }
+            if ($tunnel.HasExited) { throw "ngrok exited (code $($tunnel.ExitCode)). Run it by hand to see why: ngrok http --domain=$ngrokDomain $port" }
             try {
                 $t = Invoke-RestMethod "http://127.0.0.1:4040/api/tunnels" -TimeoutSec 2
                 $url = ($t.tunnels | Where-Object { $_.public_url -like "https://*" } | Select-Object -First 1).public_url
             } catch { }
         }
-        if (-not $url) { throw "ngrok did not open a tunnel in 30s. Run it by hand to see why: ngrok http --url=$ngrokDomain $port" }
+        if (-not $url) { throw "ngrok did not open a tunnel in 30s. Run it by hand to see why: ngrok http --domain=$ngrokDomain $port" }
     }
     else {
         $cloudflared = Find-Exe "cloudflared" @("${env:ProgramFiles(x86)}\cloudflared\cloudflared.exe", "$env:ProgramFiles\cloudflared\cloudflared.exe")

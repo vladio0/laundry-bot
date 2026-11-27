@@ -36,7 +36,7 @@ flowchart LR
     U[Student in Telegram] -- chat --> TG[(Telegram Bot API)]
     U -- opens --> MA[Mini App<br/>HTML/CSS/JS]
     TG <-- long polling --> APP
-    MA -- REST + signed initData --> CF[Cloudflare Tunnel<br/>HTTPS] --> APP
+    MA -- REST + signed initData --> CF[HTTPS tunnel<br/>ngrok / Cloudflare] --> APP
     MB[Monobank personal API] -- webhook: jar top-up --> CF
     subgraph APP[Spring Boot app on the owner's PC]
         BOT[LaundryBot] --> SVC[BookingService<br/>ScheduleService<br/>PaymentService]
@@ -56,7 +56,7 @@ Key design decisions:
 | Accepting payments without a registered business (FOP) | Monobank **personal** API webhook on a jar: each booking gets a code like `LK7M2P` that the student puts in the payment comment. Codes skip look-alike characters (0/O, 1/I/L) |
 | Monobank may resend a webhook | Every statement item id is stored, so a retry is never applied twice |
 | Notifications must not fire for rolled-back changes | Domain events + `@TransactionalEventListener` (after commit) |
-| Hosting on a home PC behind NAT | Cloudflare quick tunnel. On start the app re-registers the Telegram menu button and the Monobank webhook with the new URL |
+| Hosting on a home PC behind NAT | ngrok static domain (or Cloudflare quick tunnel). On start the app re-registers the Telegram menu button and the Monobank webhook with the current URL |
 | Bot must keep working if the tunnel is down | Full booking flow also works with inline buttons in the chat |
 
 **Stack:** Java 21, Spring Boot 3.5 (Web, JDBC/`JdbcClient`, validation, scheduling), PostgreSQL + Flyway,
@@ -81,14 +81,15 @@ src/main/resources
 
 ## Running locally
 
-1. **Requirements:** Java 21+, Maven (or IntelliJ IDEA), PostgreSQL, and
-   [cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/)
-   for the Mini App (`winget install Cloudflare.cloudflared`).
+1. **Requirements:** Java 21+, Maven (or IntelliJ IDEA), PostgreSQL, and a tunnel for the Mini App:
+   [ngrok](https://ngrok.com/) with a free static domain (`winget install ngrok.ngrok`, then
+   `ngrok config add-authtoken <token>` and put the domain in `NGROK_DOMAIN`), or
+   [cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/) as a fallback.
 2. Create the database: `CREATE DATABASE laundry_db;` (Flyway creates the tables on first start).
 3. Copy `.env.example` to `.env` and fill in the bot token, DB password and your Telegram id in `ADMIN_IDS`.
 4. Build: `mvn package`
 5. Start:
-   - **Bot + Mini App:** `.\scripts\start.ps1` opens a Cloudflare tunnel and starts the app with that URL
+   - **Bot + Mini App:** `.\scripts\start.ps1` opens the tunnel and starts the app with its URL
    - **Bot only:** `java -jar target/laundry-706.jar`
 
 ### Enabling automatic Monobank payments

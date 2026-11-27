@@ -47,7 +47,8 @@ public class BotConfig {
                 new BotCommand("today", "Записи на сьогодні"),
                 new BotCommand("week", "Записи на тиждень"),
                 new BotCommand("blocks", "Закриті слоти"),
-                new BotCommand("users", "Користувачі")));
+                new BotCommand("users", "Користувачі"),
+                new BotCommand("mono_jars", "ID банки Monobank")));
         try {
             bot.execute(new SetMyCommands(userCommands, new BotCommandScopeDefault(), null));
             for (long adminId : props.adminIds()) {

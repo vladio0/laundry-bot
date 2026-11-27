@@ -186,7 +186,7 @@ class AdminCommands {
         return sb.toString();
     }
 
-    private String monoJars() {
+    String monoJars() {
         if (mono.token().isEmpty()) {
             return "Спершу додай MONO_TOKEN у .env (токен з https://api.monobank.ua/).";
         }
